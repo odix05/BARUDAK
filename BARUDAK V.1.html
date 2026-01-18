@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BARUDAK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <script async src="https://tally.so/widgets/embed.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .login-bg {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .header-floating {
+      background: linear-gradient(135deg, #89CFF0 0%, #A7D8F0 100%);
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(137, 207, 240, 0.3);
+    }
+    
+    .sage-green-header {
+      background: linear-gradient(135deg, #9DC183 0%, #B4C7A5 100%);
+    }
+    
+    .tab-active {
+      background: linear-gradient(135deg, #89CFF0 0%, #A7D8F0 100%);
+      color: #1a1a2e;
+      box-shadow: 0 4px 15px rgba(137, 207, 240, 0.4);
+    }
+    
+    .tab-inactive {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    
+    .table-row:hover {
+      background: rgba(137, 207, 240, 0.1);
+      transform: translateX(5px);
+      transition: all 0.3s ease;
+    }
+    
+    .thumbnail {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .thumbnail:hover {
+      transform: scale(1.1);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+    
+    .popup-overlay {
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .popup-content {
+      animation: scaleIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes scaleIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .slide-up {
+      animation: slideUp 0.5s ease forwards;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #89CFF0 0%, #5BA4D4 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(137, 207, 240, 0.4);
+    }
+    
+    .btn-admin {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-admin:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+    }
+    
+    .btn-admin:disabled {
+      background: #4b5563;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .chart-container {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: #89CFF0;
+      box-shadow: 0 0 0 3px rgba(137, 207, 240, 0.3);
+    }
+    
+    .pagination-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .pagination-btn:hover:not(:disabled) {
+      background: #89CFF0;
+      color: #1a1a2e;
+    }
+    
+    .pagination-btn.active {
+      background: #89CFF0;
+      color: #1a1a2e;
+    }
+    
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #89CFF0;
+      border-radius: 4px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-white text-slate-800 overflow-auto"><!-- Login Page -->
+  <div id="loginPage" class="login-bg min-h-full flex items-center justify-center p-4">
+   <div class="glass-card rounded-3xl p-8 w-full max-w-md slide-up">
+    <div class="text-center mb-8">
+     <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-400 to-cyan-300 flex items-center justify-center">
+      <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+      </svg>
+     </div>
+     <h1 class="text-2xl font-bold text-white">BARUDAK</h1>
+     <p class="text-gray-400 mt-2">Basis Arsip Ringkes Unggul Data Akademi Kasiswaan</p>
+    </div>
+    <div class="space-y-6">
+     <div><label class="block text-sm font-medium text-gray-300 mb-2">Username</label>
+      <div class="relative"><input type="text" id="username" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-400" placeholder="Masukkan username">
+       <svg class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+       </svg>
+      </div>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-300 mb-2">Password</label>
+      <div class="relative"><input type="password" id="password" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-400" placeholder="Masukkan password"> <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors">
+        <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        </svg></button>
+      </div>
+     </div>
+     <div id="loginError" class="hidden text-red-400 text-sm text-center bg-red-500/20 py-2 rounded-lg"></div><button id="loginBtn" class="w-full py-3 btn-primary text-white font-semibold rounded-xl shadow-lg"> <span id="loginText">Masuk</span> <span id="loginLoader" class="hidden">
+       <svg class="animate-spin h-5 w-5 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+       </svg></span> </button>
+    </div>
+   </div>
+  </div><!-- Main Dashboard -->
+  <div id="mainDashboard" class="hidden min-h-full flex flex-col"><!-- Header -->
+   <header class="p-4 md:p-6">
+    <div class="header-floating p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+     <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-full bg-white/30 flex items-center justify-center">
+       <svg class="w-6 h-6 text-slate-800" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+       </svg>
+      </div>
+      <div>
+       <h1 id="siteTitle" class="text-xl md:text-2xl font-bold text-slate-800">BARUDAK</h1>
+       <p class="text-slate-600 text-sm">Basis Arsip Ringkes Unggul Data Akademi Kasiswaan</p>
+      </div>
+     </div>
+     <div class="flex items-center gap-3"><span id="userBadge" class="px-3 py-1 bg-white/30 rounded-full text-slate-800 text-sm font-medium"></span> <button id="logoutBtn" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-all text-sm font-medium"> Keluar </button>
+     </div>
+    </div>
+   </header><!-- Tab Navigation -->
+   <div class="px-4 md:px-6 mb-4">
+    <div class="flex gap-2 p-1 bg-slate-100 rounded-2xl w-fit mx-auto border border-slate-200"><button id="tabBiodata" class="tab-active px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+      </svg> Biodata </button> <button id="tabRekapitulasi" class="tab-inactive px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+      </svg> Rekapitulasi </button> <button id="tabTambahMurid" class="tab-inactive px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+      </svg> Tambah Murid </button>
+    </div>
+   </div><!-- Content Container -->
+   <main class="flex-1 px-4 md:px-6 pb-6"><!-- Biodata Tab Content -->
+    <div id="biodataContent" class="bg-white rounded-3xl p-4 md:p-6 border border-slate-200 shadow-lg"><!-- Filters -->
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div><label class="block text-sm font-medium text-slate-700 mb-2">Pencarian Cepat</label> <input type="text" id="quickSearch" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 placeholder-gray-400" placeholder="Cari nama, NISM, NISN...">
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2">Filter Jenjang</label> <select id="filterJenjang" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800"> <option value="">Semua Jenjang</option> </select>
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2">Filter Kelas</label> <select id="filterKelas" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800"> <option value="">Semua Kelas</option> </select>
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2">Jenis Kelamin</label> <select id="filterGender" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800"> <option value="">Semua</option> <option value="Laki-laki">Laki-laki</option> <option value="Perempuan">Perempuan</option> </select>
+      </div>
+     </div><!-- Action Buttons & Display Options -->
+     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="flex flex-wrap items-center gap-3">
+       <div class="flex items-center gap-2"><label class="text-sm text-slate-700">Tampilkan:</label> <select id="pageSize" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 text-sm"> <option value="10">10</option> <option value="20">20</option> <option value="50">50</option> <option value="100">100</option> <option value="all">Semua</option> </select>
+       </div><span id="dataInfo" class="text-sm text-slate-600"></span>
+      </div>
+      <div class="flex flex-wrap gap-3"><button id="adminBtn" class="btn-admin px-4 py-2 text-white font-semibold rounded-xl flex items-center gap-2 text-sm" disabled>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg> Admin </button> <button id="resetBtn" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold rounded-xl transition-all text-sm flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg> Reset </button>
+      </div>
+     </div><!-- Table -->
+     <div class="overflow-x-auto rounded-2xl border border-slate-200">
+      <table class="w-full">
+       <thead class="sage-green-header">
+        <tr>
+         <th class="px-4 py-3 text-left text-sm font-semibold text-slate-800">NISM</th>
+         <th class="px-4 py-3 text-left text-sm font-semibold text-slate-800">NISN</th>
+         <th class="px-4 py-3 text-left text-sm font-semibold text-slate-800">Nama Murid</th>
+         <th class="px-4 py-3 text-left text-sm font-semibold text-slate-800">Tmpt Lhr</th>
+         <th class="px-4 py-3 text-left text-sm font-semibold text-slate-800">Tgl Lhr</th>
+         <th class="px-4 py-3 text-left text-sm font-semibold text-slate-800">Kls/Rmbl</th>
+         <th class="px-4 py-3 text-left text-sm font-semibold text-slate-800">Jenis Kelamin</th>
+         <th class="px-4 py-3 text-left text-sm font-semibold text-slate-800">Jenjang</th>
+         <th class="px-4 py-3 text-center text-sm font-semibold text-slate-800">Pass Photo</th>
+        </tr>
+       </thead>
+       <tbody id="tableBody" class="divide-y divide-slate-200">
+        <tr>
+         <td colspan="9" class="px-4 py-8 text-center text-slate-600">
+          <div class="flex flex-col items-center gap-2">
+           <svg class="w-8 h-8 animate-spin" fill="none" stroke="currentColor" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+           </svg> Memuat data...
+          </div></td>
+        </tr>
+       </tbody>
+      </table>
+     </div><!-- Pagination -->
+     <div id="pagination" class="flex flex-wrap items-center justify-center gap-2 mt-6"></div>
+    </div><!-- Tambah Murid Tab Content -->
+    <div id="tambahMuridContent" class="hidden bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-lg">
+     <div class="max-w-2xl mx-auto text-center">
+      <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-blue-400 to-cyan-300 flex items-center justify-center">
+       <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+       </svg>
+      </div>
+      <h2 class="text-3xl font-bold text-slate-800 mb-4">Form Tambah Murid Baru</h2>
+      <p class="text-slate-600 mb-8 text-lg">Klik tombol di bawah untuk membuka form pendaftaran murid baru</p><a href="https://tally.so/r/eqrp8o" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 btn-primary px-8 py-4 text-white font-semibold rounded-xl text-lg shadow-lg">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+       </svg> Buka Form Pendaftaran 
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+       </svg></a>
+      <div class="mt-8 p-6 bg-cyan-50 rounded-2xl border border-cyan-200">
+       <div class="flex items-start gap-3">
+        <svg class="w-6 h-6 text-cyan-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <div class="text-left">
+         <h3 class="font-semibold text-cyan-900 mb-2">Informasi Penting</h3>
+         <p class="text-sm text-cyan-800">Form akan terbuka di tab baru. Pastikan Anda telah menyiapkan semua data murid yang diperlukan sebelum mengisi form.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Rekapitulasi Tab Content -->
+    <div id="rekapitulasiContent" class="hidden bg-white rounded-3xl p-4 md:p-6 border border-slate-200 shadow-lg"><!-- Filter for Rekapitulasi -->
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div><label class="block text-sm font-medium text-slate-700 mb-2">Filter Jenjang</label> <select id="rekapFilterJenjang" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800"> <option value="">Semua Jenjang</option> </select>
+      </div>
+      <div><label class="block text-sm font-medium text-slate-700 mb-2">Filter Kelas</label> <select id="rekapFilterKelas" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800"> <option value="">Semua Kelas</option> </select>
+      </div>
+      <div class="flex items-end"><button id="rekapResetBtn" class="w-full px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold rounded-xl transition-all flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg> Reset Filter </button>
+      </div>
+     </div><!-- Summary Cards -->
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-gradient-to-br from-blue-500/20 to-blue-600/20 rounded-2xl p-4 border border-blue-500/30">
+       <div class="text-3xl font-bold text-blue-400" id="totalSiswa">
+        0
+       </div>
+       <div class="text-sm text-gray-300">
+        Total Siswa
+       </div>
+      </div>
+      <div class="bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 rounded-2xl p-4 border border-cyan-500/30">
+       <div class="text-3xl font-bold text-cyan-400" id="totalLaki">
+        0
+       </div>
+       <div class="text-sm text-gray-300">
+        Laki-laki
+       </div>
+      </div>
+      <div class="bg-gradient-to-br from-pink-500/20 to-pink-600/20 rounded-2xl p-4 border border-pink-500/30">
+       <div class="text-3xl font-bold text-pink-400" id="totalPerempuan">
+        0
+       </div>
+       <div class="text-sm text-gray-300">
+        Perempuan
+       </div>
+      </div>
+      <div class="bg-gradient-to-br from-emerald-500/20 to-emerald-600/20 rounded-2xl p-4 border border-emerald-500/30">
+       <div class="text-3xl font-bold text-emerald-400" id="totalKelas">
+        0
+       </div>
+       <div class="text-sm text-gray-300">
+        Jumlah Kelas
+       </div>
+      </div>
+     </div><!-- Charts -->
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="chart-container">
+       <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
+        </svg> Distribusi Jenis Kelamin</h3>
+       <canvas id="genderChart"></canvas>
+      </div>
+      <div class="chart-container">
+       <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg> Distribusi per Jenjang</h3>
+       <canvas id="jenjangChart"></canvas>
+      </div>
+      <div class="chart-container lg:col-span-2">
+       <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg> Distribusi per Kelas</h3>
+       <canvas id="kelasChart"></canvas>
+      </div>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="px-4 md:px-6 py-4 text-center">
+    <div class="bg-slate-100 rounded-2xl p-4 border border-slate-200">
+     <p id="footerText" class="text-slate-600 text-sm">© 2026 BARUDAK. All rights reserved.</p>
+    </div>
+   </footer>
+  </div><!-- Image Popup Modal -->
+  <div id="imagePopup" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+   <div class="popup-overlay absolute inset-0 bg-black/70" onclick="closeImagePopup()"></div>
+   <div class="popup-content relative bg-white rounded-2xl p-4 max-w-sm w-full border border-slate-200 shadow-xl"><button onclick="closeImagePopup()" class="absolute -top-3 -right-3 w-8 h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors">
+     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+     </svg></button> <img id="popupImage" src="" alt="Pass Photo" class="w-full h-auto rounded-xl">
+    <p id="popupName" class="text-center text-slate-800 font-medium mt-3"></p>
+   </div>
+  </div>
+  <script>
+    // Global variables
+    let allData = [];
+    let filteredData = [];
+    let currentPage = 1;
+    let pageSize = 10;
+    let currentUser = null;
+    let genderChart = null;
+    let jenjangChart = null;
+    let kelasChart = null;
+    
+    // Default config
+    const defaultConfig = {
+      site_title: 'BARUDAK',
+      footer_text: '© 2026 BARUDAK. All rights reserved.'
+    };
+    
+    // CSV URL
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQouHdmuTFUe8rhqECgnQ04wH6JiTVlHMkohKaw_q19k5CUZiwQ8uXU6ypZY22NzOzFOewo3EXXfLN_/pub?gid=0&single=true&output=csv';
+    
+    // User credentials with access levels
+    const userCredentials = {
+      'Admin': { password: 'Alhaq12345', accessLevel: 'full', adminActive: true },
+      'Admin2': { password: 'Admin12345', accessLevel: 'limited', adminActive: true },
+      'Guru': { password: 'Guru12345', accessLevel: 'view', adminActive: false }
+    };
+    
+    // Element SDK initialization
+    async function initializeSDK() {
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            const title = config.site_title || defaultConfig.site_title;
+            const footer = config.footer_text || defaultConfig.footer_text;
+            
+            document.getElementById('siteTitle').textContent = title;
+            document.getElementById('footerText').textContent = footer;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['site_title', config.site_title || defaultConfig.site_title],
+            ['footer_text', config.footer_text || defaultConfig.footer_text]
+          ])
+        });
+      }
+    }
+    
+    // Parse CSV data
+    function parseCSV(csv) {
+      const lines = csv.split('\n');
+      const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+      const data = [];
+      
+      for (let i = 1; i < lines.length; i++) {
+        if (lines[i].trim()) {
+          const values = [];
+          let current = '';
+          let inQuotes = false;
+          
+          for (let char of lines[i]) {
+            if (char === '"') {
+              inQuotes = !inQuotes;
+            } else if (char === ',' && !inQuotes) {
+              values.push(current.trim());
+              current = '';
+            } else {
+              current += char;
+            }
+          }
+          values.push(current.trim());
+          
+          const row = {};
+          headers.forEach((header, index) => {
+            row[header] = values[index] || '';
+          });
+          data.push(row);
+        }
+      }
+      return data;
+    }
+    
+    // Fetch data from Google Sheets
+    async function fetchData() {
+      try {
+        const response = await fetch(CSV_URL);
+        const csv = await response.text();
+        allData = parseCSV(csv);
+        filteredData = [...allData];
+        populateFilters();
+        renderTable();
+        updateRekapitulasi();
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        document.getElementById('tableBody').innerHTML = `
+          <tr>
+            <td colspan="9" class="px-4 py-8 text-center text-red-400">
+              Gagal memuat data. Silakan coba lagi.
+            </td>
+          </tr>
+        `;
+      }
+    }
+    
+    // Populate filter dropdowns
+    function populateFilters() {
+      const jenjangSet = new Set();
+      const kelasSet = new Set();
+      
+      allData.forEach(row => {
+        if (row['Jenjang']) jenjangSet.add(row['Jenjang']);
+        if (row['Kls/Rmbl']) kelasSet.add(row['Kls/Rmbl']);
+      });
+      
+      // Biodata filters
+      const filterJenjang = document.getElementById('filterJenjang');
+      const filterKelas = document.getElementById('filterKelas');
+      
+      // Rekapitulasi filters
+      const rekapFilterJenjang = document.getElementById('rekapFilterJenjang');
+      const rekapFilterKelas = document.getElementById('rekapFilterKelas');
+      
+      [filterJenjang, rekapFilterJenjang].forEach(select => {
+        jenjangSet.forEach(jenjang => {
+          const option = document.createElement('option');
+          option.value = jenjang;
+          option.textContent = jenjang;
+          select.appendChild(option);
+        });
+      });
+      
+      [filterKelas, rekapFilterKelas].forEach(select => {
+        Array.from(kelasSet).sort().forEach(kelas => {
+          const option = document.createElement('option');
+          option.value = kelas;
+          option.textContent = kelas;
+          select.appendChild(option);
+        });
+      });
+    }
+    
+    // Apply filters
+    function applyFilters() {
+      const quickSearch = document.getElementById('quickSearch').value.toLowerCase();
+      const jenjang = document.getElementById('filterJenjang').value;
+      const kelas = document.getElementById('filterKelas').value;
+      const gender = document.getElementById('filterGender').value;
+      
+      filteredData = allData.filter(row => {
+        const matchSearch = !quickSearch || 
+          (row['Nama Murid'] && row['Nama Murid'].toLowerCase().includes(quickSearch)) ||
+          (row['NISM'] && row['NISM'].toLowerCase().includes(quickSearch)) ||
+          (row['NISN'] && row['NISN'].toLowerCase().includes(quickSearch));
+        const matchJenjang = !jenjang || row['Jenjang'] === jenjang;
+        const matchKelas = !kelas || row['Kls/Rmbl'] === kelas;
+        const matchGender = !gender || row['Jenis Kelamin'] === gender;
+        
+        return matchSearch && matchJenjang && matchKelas && matchGender;
+      });
+      
+      currentPage = 1;
+      renderTable();
+    }
+    
+    // Render table
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      const start = pageSize === 'all' ? 0 : (currentPage - 1) * pageSize;
+      const end = pageSize === 'all' ? filteredData.length : start + parseInt(pageSize);
+      const pageData = filteredData.slice(start, end);
+      
+      if (pageData.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="px-4 py-8 text-center text-slate-600">
+              Tidak ada data yang ditemukan
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = pageData.map((row, index) => `
+          <tr class="table-row bg-white hover:bg-slate-50">
+            <td class="px-4 py-3 text-sm text-slate-800">${row['NISM'] || '-'}</td>
+            <td class="px-4 py-3 text-sm text-slate-800">${row['NISN'] || '-'}</td>
+            <td class="px-4 py-3 text-sm font-medium text-slate-900">${row['Nama Murid'] || '-'}</td>
+            <td class="px-4 py-3 text-sm text-slate-800">${row['Tmpt Lhr'] || '-'}</td>
+            <td class="px-4 py-3 text-sm text-slate-800">${row['Tgl Lhr'] || '-'}</td>
+            <td class="px-4 py-3 text-sm text-slate-800">${row['Kls/Rmbl'] || '-'}</td>
+            <td class="px-4 py-3 text-sm">
+              <span class="px-2 py-1 rounded-lg text-xs font-medium ${row['Jenis Kelamin'] === 'Laki-laki' ? 'bg-blue-500/20 text-blue-400' : 'bg-pink-500/20 text-pink-400'}">
+                ${row['Jenis Kelamin'] || '-'}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-sm">
+              <span class="px-2 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-400">
+                ${row['Jenjang'] || '-'}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              ${row['Pass Photo'] ? `
+                <img src="${row['Pass Photo']}" alt="Photo" class="thumbnail mx-auto" onclick="openImagePopup('${row['Pass Photo']}', '${row['Nama Murid'] || 'Siswa'}')" onerror="this.src=''; this.alt='No Photo'; this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-gray-500 text-xs\\'>No Photo</span>';" loading="lazy">
+              ` : '<span class="text-gray-500 text-xs">No Photo</span>'}
+            </td>
+          </tr>
+        `).join('');
+      }
+      
+      // Update data info
+      const totalShowing = pageSize === 'all' ? filteredData.length : Math.min(end, filteredData.length);
+      document.getElementById('dataInfo').textContent = `Menampilkan ${start + 1}-${totalShowing} dari ${filteredData.length} data`;
+      
+      renderPagination();
+    }
+    
+    // Render pagination
+    function renderPagination() {
+      const pagination = document.getElementById('pagination');
+      
+      if (pageSize === 'all') {
+        pagination.innerHTML = '';
+        return;
+      }
+      
+      const totalPages = Math.ceil(filteredData.length / pageSize);
+      
+      if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+      }
+      
+      let html = '';
+      
+      // Previous button
+      html += `<button class="pagination-btn px-3 py-2 bg-slate-100 rounded-lg ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-200'}" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      </button>`;
+      
+      // Page numbers
+      const maxButtons = 5;
+      let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+      let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+      
+      if (endPage - startPage < maxButtons - 1) {
+        startPage = Math.max(1, endPage - maxButtons + 1);
+      }
+      
+      if (startPage > 1) {
+        html += `<button class="pagination-btn px-3 py-2 bg-slate-100 rounded-lg hover:bg-slate-200" onclick="goToPage(1)">1</button>`;
+        if (startPage > 2) html += `<span class="px-2 text-slate-500">...</span>`;
+      }
+      
+      for (let i = startPage; i <= endPage; i++) {
+        html += `<button class="pagination-btn px-3 py-2 rounded-lg ${i === currentPage ? 'active' : 'bg-slate-100 hover:bg-slate-200'}" onclick="goToPage(${i})">${i}</button>`;
+      }
+      
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) html += `<span class="px-2 text-slate-500">...</span>`;
+        html += `<button class="pagination-btn px-3 py-2 bg-slate-100 rounded-lg hover:bg-slate-200" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+      }
+      
+      // Next button
+      html += `<button class="pagination-btn px-3 py-2 bg-slate-100 rounded-lg ${currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-200'}" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </button>`;
+      
+      pagination.innerHTML = html;
+    }
+    
+    function goToPage(page) {
+      const totalPages = Math.ceil(filteredData.length / pageSize);
+      if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        renderTable();
+      }
+    }
+    
+    // Image popup functions
+    function openImagePopup(src, name) {
+      document.getElementById('popupImage').src = src;
+      document.getElementById('popupName').textContent = name;
+      document.getElementById('imagePopup').classList.remove('hidden');
+    }
+    
+    function closeImagePopup() {
+      document.getElementById('imagePopup').classList.add('hidden');
+    }
+    
+    // Update Rekapitulasi
+    function updateRekapitulasi() {
+      const rekapJenjang = document.getElementById('rekapFilterJenjang').value;
+      const rekapKelas = document.getElementById('rekapFilterKelas').value;
+      
+      let rekapData = allData;
+      
+      if (rekapJenjang) {
+        rekapData = rekapData.filter(row => row['Jenjang'] === rekapJenjang);
+      }
+      if (rekapKelas) {
+        rekapData = rekapData.filter(row => row['Kls/Rmbl'] === rekapKelas);
+      }
+      
+      // Summary cards
+      const totalSiswa = rekapData.length;
+      const totalLaki = rekapData.filter(row => row['Jenis Kelamin'] === 'Laki-laki').length;
+      const totalPerempuan = rekapData.filter(row => row['Jenis Kelamin'] === 'Perempuan').length;
+      const totalKelas = new Set(rekapData.map(row => row['Kls/Rmbl']).filter(k => k)).size;
+      
+      document.getElementById('totalSiswa').textContent = totalSiswa;
+      document.getElementById('totalLaki').textContent = totalLaki;
+      document.getElementById('totalPerempuan').textContent = totalPerempuan;
+      document.getElementById('totalKelas').textContent = totalKelas;
+      
+      // Destroy existing charts
+      if (genderChart) genderChart.destroy();
+      if (jenjangChart) jenjangChart.destroy();
+      if (kelasChart) kelasChart.destroy();
+      
+      // Gender Chart
+      const genderCtx = document.getElementById('genderChart').getContext('2d');
+      genderChart = new Chart(genderCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Laki-laki', 'Perempuan'],
+          datasets: [{
+            data: [totalLaki, totalPerempuan],
+            backgroundColor: ['rgba(59, 130, 246, 0.8)', 'rgba(236, 72, 153, 0.8)'],
+            borderColor: ['rgba(59, 130, 246, 1)', 'rgba(236, 72, 153, 1)'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#475569', padding: 20 }
+            }
+          }
+        }
+      });
+      
+      // Jenjang Chart
+      const jenjangCount = {};
+      rekapData.forEach(row => {
+        if (row['Jenjang']) {
+          jenjangCount[row['Jenjang']] = (jenjangCount[row['Jenjang']] || 0) + 1;
+        }
+      });
+      
+      const jenjangCtx = document.getElementById('jenjangChart').getContext('2d');
+      jenjangChart = new Chart(jenjangCtx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(jenjangCount),
+          datasets: [{
+            label: 'Jumlah Siswa',
+            data: Object.values(jenjangCount),
+            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+            borderColor: 'rgba(16, 185, 129, 1)',
+            borderWidth: 2,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#9ca3af' },
+              grid: { color: 'rgba(156, 163, 175, 0.1)' }
+            },
+            x: {
+              ticks: { color: '#9ca3af' },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+      
+      // Kelas Chart
+      const kelasCount = {};
+      rekapData.forEach(row => {
+        if (row['Kls/Rmbl']) {
+          kelasCount[row['Kls/Rmbl']] = (kelasCount[row['Kls/Rmbl']] || 0) + 1;
+        }
+      });
+      
+      const sortedKelas = Object.keys(kelasCount).sort();
+      const kelasCtx = document.getElementById('kelasChart').getContext('2d');
+      kelasChart = new Chart(kelasCtx, {
+        type: 'bar',
+        data: {
+          labels: sortedKelas,
+          datasets: [{
+            label: 'Jumlah Siswa',
+            data: sortedKelas.map(k => kelasCount[k]),
+            backgroundColor: 'rgba(139, 92, 246, 0.8)',
+            borderColor: 'rgba(139, 92, 246, 1)',
+            borderWidth: 2,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#9ca3af' },
+              grid: { color: 'rgba(156, 163, 175, 0.1)' }
+            },
+            x: {
+              ticks: { color: '#9ca3af', maxRotation: 45, minRotation: 45 },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+    
+    // Login function
+    function login() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const loginError = document.getElementById('loginError');
+      const loginBtn = document.getElementById('loginBtn');
+      const loginText = document.getElementById('loginText');
+      const loginLoader = document.getElementById('loginLoader');
+      
+      loginError.classList.add('hidden');
+      loginText.classList.add('hidden');
+      loginLoader.classList.remove('hidden');
+      loginBtn.disabled = true;
+      
+      setTimeout(() => {
+        const user = userCredentials[username];
+        
+        if (user && user.password === password) {
+          currentUser = { username, ...user };
+          document.getElementById('loginPage').classList.add('hidden');
+          document.getElementById('mainDashboard').classList.remove('hidden');
+          document.getElementById('userBadge').textContent = username;
+          
+          // Set admin button state based on access
+          const adminBtn = document.getElementById('adminBtn');
+          if (currentUser.adminActive) {
+            adminBtn.disabled = false;
+          } else {
+            adminBtn.disabled = true;
+          }
+          
+          fetchData();
+        } else {
+          loginError.textContent = 'Username atau password salah!';
+          loginError.classList.remove('hidden');
+        }
+        
+        loginText.classList.remove('hidden');
+        loginLoader.classList.add('hidden');
+        loginBtn.disabled = false;
+      }, 1000);
+    }
+    
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeSDK();
+      
+      // Login
+      document.getElementById('loginBtn').addEventListener('click', login);
+      document.getElementById('password').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') login();
+      });
+      document.getElementById('username').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') document.getElementById('password').focus();
+      });
+      
+      // Toggle password visibility
+      document.getElementById('togglePassword').addEventListener('click', () => {
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        
+        if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          eyeIcon.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+          `;
+        } else {
+          passwordInput.type = 'password';
+          eyeIcon.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          `;
+        }
+      });
+      
+      // Logout
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        currentUser = null;
+        document.getElementById('mainDashboard').classList.add('hidden');
+        document.getElementById('loginPage').classList.remove('hidden');
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+      });
+      
+      // Tab switching
+      document.getElementById('tabBiodata').addEventListener('click', () => {
+        document.getElementById('tabBiodata').className = 'tab-active px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2';
+        document.getElementById('tabRekapitulasi').className = 'tab-inactive px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2';
+        document.getElementById('tabTambahMurid').className = 'tab-inactive px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2';
+        document.getElementById('biodataContent').classList.remove('hidden');
+        document.getElementById('rekapitulasiContent').classList.add('hidden');
+        document.getElementById('tambahMuridContent').classList.add('hidden');
+      });
+      
+      document.getElementById('tabRekapitulasi').addEventListener('click', () => {
+        document.getElementById('tabRekapitulasi').className = 'tab-active px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2';
+        document.getElementById('tabBiodata').className = 'tab-inactive px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2';
+        document.getElementById('tabTambahMurid').className = 'tab-inactive px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2';
+        document.getElementById('rekapitulasiContent').classList.remove('hidden');
+        document.getElementById('biodataContent').classList.add('hidden');
+        document.getElementById('tambahMuridContent').classList.add('hidden');
+        updateRekapitulasi();
+      });
+      
+      document.getElementById('tabTambahMurid').addEventListener('click', () => {
+        document.getElementById('tabTambahMurid').className = 'tab-active px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2';
+        document.getElementById('tabBiodata').className = 'tab-inactive px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2';
+        document.getElementById('tabRekapitulasi').className = 'tab-inactive px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2';
+        document.getElementById('tambahMuridContent').classList.remove('hidden');
+        document.getElementById('biodataContent').classList.add('hidden');
+        document.getElementById('rekapitulasiContent').classList.add('hidden');
+      });
+      
+      // Biodata filters
+      document.getElementById('quickSearch').addEventListener('input', applyFilters);
+      document.getElementById('filterJenjang').addEventListener('change', applyFilters);
+      document.getElementById('filterKelas').addEventListener('change', applyFilters);
+      document.getElementById('filterGender').addEventListener('change', applyFilters);
+      
+      // Page size
+      document.getElementById('pageSize').addEventListener('change', (e) => {
+        pageSize = e.target.value === 'all' ? 'all' : parseInt(e.target.value);
+        currentPage = 1;
+        renderTable();
+      });
+      
+      // Reset button
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        document.getElementById('quickSearch').value = '';
+        document.getElementById('filterJenjang').value = '';
+        document.getElementById('filterKelas').value = '';
+        document.getElementById('filterGender').value = '';
+        filteredData = [...allData];
+        currentPage = 1;
+        renderTable();
+      });
+      
+      // Admin button
+      document.getElementById('adminBtn').addEventListener('click', () => {
+        if (currentUser && currentUser.adminActive) {
+          window.open('https://docs.google.com/spreadsheets/d/1dM7BpLl6QTiOpV8dScUJlR4AV6AVuegFR3gMjeaQkfI/edit?usp=sharing', '_blank', 'noopener,noreferrer');
+        }
+      });
+      
+      // Rekapitulasi filters
+      document.getElementById('rekapFilterJenjang').addEventListener('change', updateRekapitulasi);
+      document.getElementById('rekapFilterKelas').addEventListener('change', updateRekapitulasi);
+      document.getElementById('rekapResetBtn').addEventListener('click', () => {
+        document.getElementById('rekapFilterJenjang').value = '';
+        document.getElementById('rekapFilterKelas').value = '';
+        updateRekapitulasi();
+      });
+      
+      // Close popup on escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeImagePopup();
+      });
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bf6a84f66c1eba1',t:'MTc2ODY2MTM0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
